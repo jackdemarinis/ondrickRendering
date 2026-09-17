@@ -1,6 +1,6 @@
-# Blender Rendering Brief for Ondricks at 672 Fuller Road
+# Blender Rendering Brief for Ondricks at 22 Industry Road in Chicopee Massachusetts
 
-Use the Blender MCP server to create a highly accurate, presentation-quality exterior rendering of the proposed Ondricks building. The governing project location is **672 Fuller Rd, Reno, NV**. Work from the project files in this folder, especially:
+Use the Blender MCP server to create a highly accurate, presentation-quality exterior rendering of the proposed Ondricks building at **22 Industry Rd, Chicopee, MA 01020, USA**. Treat this user-provided address as the governing location. Confirm its parcel and boundary before using it for imagery or site placement. Do not use a location inferred solely from file metadata. Work from the project files in this folder, especially:
 
 - `1241-1100 A1.2 PROPOSED FLOOR PLAN 9-15-26 (1).pdf`
 - `1241-1200 A2.1 ELEVATIONS 9-15-26.pdf`
@@ -29,7 +29,7 @@ If a discrepancy exists among the DWG, SketchUp model, and PDFs, preserve the so
 
 ## Required site research and parcel placement
 
-1. Confirm the street address from the drawings: **672 Fuller Rd, Reno, NV**.
+1. Use **22 Industry Rd, Chicopee, MA 01020, USA** as the governing location. Verify its parcel and boundary through an authoritative local public GIS or assessor source before site research. The PDF metadata includes a historic file path mentioning a different address; it is not a controlling source and must not be used for placement.
 2. Find the parcel through an authoritative local public GIS or assessor source, preferably Washoe County GIS/Assessor. Record the parcel/APN, boundary-source URL, imagery date if available, and any uncertainty.
 3. Use Google Earth (or Google Maps satellite imagery if Earth is unavailable) only for aerial imagery, surrounding context, access patterns, terrain cues, and camera framing. Capture and save a north-up aerial reference screenshot at a useful context scale.
 4. Capture and save a separate screenshot or export of the authoritative parcel boundary. Google Earth parcel overlays alone are not a legal boundary source; do not label them as authoritative.
@@ -43,8 +43,11 @@ If a discrepancy exists among the DWG, SketchUp model, and PDFs, preserve the so
 3. Build the scene in separate collections: `Building`, `Site`, `Context`, `Cameras`, `Lights`, and `References`. Name key objects descriptively.
 4. Use the imported plan/elevation geometry as guides, then construct clean native Blender geometry for walls, roof, panels, glazing, canopies, overhead doors, gutters, downspouts, and storefront. Avoid texture-only stand-ins for elements that affect silhouette, scale, or shadows.
 5. Apply physically plausible materials: standing-seam metal roof, vertical ribbed metal wall panel, realistic glazing, painted steel/storefront framing, concrete/asphalt, and modest site vegetation. Use proper shader nodes rather than viewport-only colors.
-6. Match Reno's high-desert context from the aerial reference: terrain, road edges, curb/driveway conditions, sparse vegetation, and neighboring massing should support the real setting without invented landmark buildings.
-7. Set a believable sun/sky environment for a clear Reno daylight scene. Render at least one hero three-quarter view that shows both the architecture and the property relationship. Add orthographic or near-orthographic elevation checks if useful for validation.
+6. Google Maps identifies the address as Ondrick Materials & Recycling, a paving-contractor/industrial use. Design the site accordingly: provide a compact paved customer/staff parking area near the public-facing entrance, but preserve a wide, unobstructed service and delivery circulation zone. Do not fill the parcel with dense suburban-style parking or landscape islands that would conflict with industrial vehicle access.
+7. Use the Google Maps aerial view to establish the actual curb cuts, pavement extents, road approach, building orientation, neighboring industrial activity, and the appropriate side of the building for parking. Model the observed pavement geometry first, then add only the parking stalls that fit within it. Include clean striping, drive aisles, practical wheel stops or curbs only where visible/appropriate, restrained site lighting, and accessible spaces only after their placement can be supported by the site geometry.
+8. If the architectural package does not include a civil/site plan, do not claim an exact parking count, ADA layout, drainage design, fire access, or setback. Use a conservative plausible layout, keep it clearly subordinate to the building, and record the assumptions in `assumptions_and_conflicts.md`.
+8. Match the real Chicopee industrial context from the aerial reference: terrain, road edges, curb/driveway conditions, seasonal vegetation, and neighboring massing should support the real setting without invented landmark buildings.
+9. Set a believable daylight environment that matches the chosen reference imagery and season. Render at least one hero three-quarter view that shows both the architecture and the property relationship. Add orthographic or near-orthographic elevation checks if useful for validation.
 8. After every significant geometry change, use `get_viewport_screenshot` and `get_scene_info` to verify the result. Before final rendering, compare the model against the plan and all four elevations for footprint, eave/ridge heights, openings, canopies, panel direction, and facade composition.
 
 ## Deliverables
