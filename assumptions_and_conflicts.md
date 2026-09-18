@@ -1,5 +1,7 @@
 # Plan differences & project notes
 
+**Interior update — September 18, 2026:** The editable Blender model now includes all four tenant interiors, four bathrooms, the mechanical room, CAD column profiles, exposed steel framing, secondary members, and interior cameras. The `interiorCutaway` scene provides a roof-off review. See `output/interiorModelNotes.md` and `output/interiorValidation.json` for source geometry, measured room dimensions, conflicting room labels, and explicitly illustrative details. Steel-member sizing, undocumented heights and finishes are visualization details authorized by the user; this is not a structural or building-services design. Existing website assets have not been republished in this update.
+
 **672 Fuller Road, Chicopee, Massachusetts — current presentation, September 17, 2026.**
 
 The building follows the supplied architectural floor plan and elevations. The surrounding parking, landscaping and context are illustrative. The notes below describe the current model, replacing the earlier five-space parking and planting-island descriptions.

@@ -21,7 +21,7 @@ const sessions=new Map(),attempts=new Map(),sessionLife=8*60*60*1000;
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const secure=production?'; Secure':'';
 const cookie=(token,age)=>`sage_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${secure}`;
-const mimes={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.mp4':'video/mp4','.glb':'model/gltf-binary','.md':'text/markdown; charset=utf-8','.wasm':'application/wasm','.pdf':'application/pdf','.blend':'application/octet-stream'};
+const mimes={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.mp4':'video/mp4','.json':'application/json; charset=utf-8','.glb':'model/gltf-binary','.md':'text/markdown; charset=utf-8','.wasm':'application/wasm','.pdf':'application/pdf','.blend':'application/octet-stream'};
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function send(res,status,body,type='text/plain; charset=utf-8',extra={}){res.writeHead(status,{'Content-Type':type,...extra});res.end(body);}
 function redirect(res,to){res.writeHead(303,{Location:to});res.end();}

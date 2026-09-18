@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir, cp, readdir, rm, access } from 'node:fs/pro
 import { brotliCompressSync, constants } from 'node:zlib';
 import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..');
-for(const asset of ['hero.webp','service.webp','site.webp','sage-logo.jpg','ondrick.glb','tour.mp4'])await access(path.join(root,'public/media',asset));
+for(const asset of ['interiorUnit1.png','interiorNavigation.json','hero.webp','service.webp','site.webp','sage-logo.jpg','ondrick.glb','tour.mp4'])await access(path.join(root,'public/media',asset));
 for(const file of ['ondrick-672-fuller.blend','ondrick-storefront.pdf','ondrick-service-facade.pdf','ondrick-building-site.pdf'])await access(path.join(root,'public/downloads',file));
 await rm(path.join(root,'dist'),{recursive:true,force:true});
 await mkdir(path.join(root,'dist'),{recursive:true});

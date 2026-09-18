@@ -1,6 +1,6 @@
 # Sage / Ondrick presentation
 
-One-page client presentation using the existing Sage logo, three Blender stills, a real ten-second camera move, and an orbitable copy of the source model.
+One-page client presentation using the existing Sage logo, four Blender stills, a real ten-second camera move, and an exterior orbit viewer and interior walkthrough of all four tenants.
 
 ## Local preview
 
@@ -53,9 +53,10 @@ Do not expose `dist` through a separate unauthenticated static server or CDN. Do
 ## Content and assets
 
 - Branding: original logo from https://www.sage-llc.com/sites/default/files/ninesixty_logo.jpg. It is clipped by CSS to show the existing mark, without redrawing it.
+- Interior: `output/interiorUnit1.png` is copied without alteration to `public/media/interiorUnit1.png`; `public/interiorModelNotes.md` records the documented/illustrative distinction. The downloadable Blender file includes the complete interior.
 - Images: `output/client-hero.png`, `client-service.png`, `client-site.png`, converted to WebP.
 - Notes: `../assumptions_and_conflicts.md` is rendered at build time, with current drawing checks, presentation differences and source limitations. Superseded parking descriptions are omitted; rebuild after updating the source.
-- Model: `scripts/export_web_scene.py` evaluates the existing scene, merges mesh geometry by material, and exports `public/media/ondrick.glb`. It does not save or modify the Blender source. Procedural render materials are simplified for the browser; geometry and site layout come from the source scene. Hidden reference objects, cameras, and surrounding infinite ground are excluded. The page loads this model only on request and supports mouse, touch, keyboard and preset views.
+- Model: `scripts/exportInteriorWeb.py` evaluates the existing scene, merges mesh geometry by material, and exports `public/media/ondrick.glb`. It does not save or modify the Blender source. Procedural render materials are simplified for the browser; geometry and site layout come from the source scene. Hidden reference objects, cameras, and surrounding infinite ground are excluded. The page loads this model only on request and supports mouse, touch, keyboard and preset views. Inside, drag or use arrow keys to look, and use W/A/S/D or the on-screen arrows to walk. Native CAD camera positions, wall/door/column collision bounds, and tenant boundaries keep navigation inside each space. Switch tenant buttons to move between spaces; reset returns to the current viewpoint.
 - Video: `scripts/render_web_tour.py` renders 240 frames at 24 fps / 1280×720 from the existing Blender scene. `scripts/finish_web_media.py` generates the original 120 BPM electronic montage soundtrack and encodes the final MP4 with H.264/AAC. No external music or music licenses are required. There are no AI-generated architectural images.
 - Downloads: the updated `.blend` scene and three landscape PDFs of the finished stills. `scripts/build_download_pdfs.py` regenerates them after the stills are rendered. These files stay in Git and are protected by the same password gate. The client's original SketchUp file is not included, and no converted `.skp` export is available.
 - Appearance: the page is dark by default, with restrained Sage branding. The orbit viewer keeps a daylight sky with soft clouds and a neutral surrounding ground. The browser model has a 490 × 365 ft rectangular lawn; all six trees sit on grass.
