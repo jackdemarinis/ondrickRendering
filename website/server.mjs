@@ -6,7 +6,14 @@ import path from 'node:path';
 const root=import.meta.dirname, dist=path.join(root,'dist');
 const production=process.env.NODE_ENV==='production';
 const origin=process.env.APP_ORIGIN;
-if(production&&(!process.env.SITE_PASSWORD||process.env.SITE_PASSWORD.length<12||!origin?.startsWith('https://')))throw new Error('Production requires SITE_PASSWORD (12+ characters) and an HTTPS APP_ORIGIN.');
+if(production){
+  const problems=[];
+  if(!process.env.SITE_PASSWORD)problems.push('SITE_PASSWORD is not set');
+  else if(process.env.SITE_PASSWORD.length<12)problems.push(`SITE_PASSWORD is ${process.env.SITE_PASSWORD.length} characters; it must be at least 12`);
+  if(!origin)problems.push('APP_ORIGIN is not set (expected the exact https:// site origin, no trailing slash)');
+  else if(!origin.startsWith('https://'))problems.push(`APP_ORIGIN is "${origin}"; it must start with https://`);
+  if(problems.length)throw new Error(`Production configuration is incomplete:\n  - ${problems.join('\n  - ')}`);
+}
 let password=process.env.SITE_PASSWORD;
 if(!password){const file=path.join(root,'.local-password');if(!existsSync(file))writeFileSync(file,randomBytes(15).toString('base64url'),{mode:0o600});password=readFileSync(file,'utf8').trim();console.log('Local preview password is in website/.local-password (not committed).');}
 const salt=randomBytes(32), passwordHash=scryptSync(password,salt,64);password=undefined;
