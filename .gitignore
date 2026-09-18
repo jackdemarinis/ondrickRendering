@@ -1,0 +1,34 @@
+# Local secrets (keep the empty configuration example in Git).
+.env
+.env.*
+!.env.example
+.local-password
+.sessions*
+
+# Dependencies, compiled website, and local checks.
+node_modules/
+dist/
+artifacts/
+coverage/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+
+# Working render files and research assets; Railway uses website/public/media/.
+/tmp/
+/output/
+/references/
+*.blend
+*.blend1
+*.blend2
+*.skp
+*.dwg
+*.pdf
+
+# Deliverable downloads must be included in Railway's Git build.
+!website/public/downloads/*.blend
+!website/public/downloads/*.pdf
+
+# Website source, package-lock.json, final public media, and Markdown stay in Git.
+# These rules do not remove previously tracked architectural source files.
