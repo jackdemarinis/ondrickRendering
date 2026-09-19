@@ -7,7 +7,6 @@ document.querySelector('a[href="#tour"].button').addEventListener('click', () =>
 const lightbox = document.querySelector('#lightbox');
 document.querySelectorAll('[data-image]').forEach(button => button.addEventListener('click', () => {
   const img = document.querySelector('#lightbox-image'); img.src = button.dataset.image; img.alt = button.querySelector('img').alt;
-  document.querySelector('#lightbox-caption').textContent = button.dataset.caption;
   lightbox.showModal(); document.body.style.overflow = 'hidden';
 }));
 lightbox.querySelector('button').addEventListener('click', () => lightbox.close());

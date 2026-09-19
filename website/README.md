@@ -52,7 +52,7 @@ Do not expose `dist` through a separate unauthenticated static server or CDN. Do
 
 ## Content and assets
 
-- Branding: original logo from https://www.sage-llc.com/sites/default/files/ninesixty_logo.jpg. It is clipped by CSS to show the existing mark, without redrawing it.
+- Branding: `public/media/sage-logo.svg` is a vector redraw of the original logo (https://www.sage-llc.com/sites/default/files/ninesixty_logo.jpg, kept as `sage-logo.jpg`), traced from that file. The tagline lettering uses Michroma (OFL) outlines, so the SVG needs no font. It is used in the header, footer and sign-in screen.
 - Interior: `output/interiorUnit1.png` is copied without alteration to `public/media/interiorUnit1.png`; `public/interiorModelNotes.md` records the documented/illustrative distinction. The downloadable Blender file includes the complete interior.
 - Images: `output/client-hero.png`, `client-service.png`, `client-site.png`, converted to WebP.
 - Notes: `../assumptions_and_conflicts.md` is rendered at build time, with current drawing checks, presentation differences and source limitations. Superseded parking descriptions are omitted; rebuild after updating the source.

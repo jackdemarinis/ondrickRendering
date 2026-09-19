@@ -13,7 +13,8 @@ test('password gate protects all project files and supports private playback',as
   const get=(route,options={})=>fetch(url+route,{redirect:'manual',...options});
   const login=(value,from=origin)=>get('/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Origin:from},body:new URLSearchParams({password:value})});
   await t.test('public login and brand load; project files and source do not',async()=>{
-    assert.equal((await get('/')).status,303);assert.equal((await get('/login')).status,200);assert.equal((await get('/media/sage-logo.jpg')).status,200);
+    assert.equal((await get('/')).status,303);assert.equal((await get('/login')).status,200);assert.equal((await get('/media/sage-logo.svg')).status,200);
+    for(const font of ['/fonts/orbitron.woff2','/fonts/montserrat.woff2']){const response=await get(font);assert.equal(response.status,200,font);assert.equal(response.headers.get('content-type'),'font/woff2',font);}
     for(const route of ['/media/interiorUnit1.png','/media/interiorNavigation.json','/interiorModelNotes.md','/media/hero.webp','/media/ondrick.glb','/media/tour.mp4','/downloads/ondrick-672-fuller.blend','/downloads/ondrick-storefront.pdf','/project-notes.md','/index.html','/app.js','/.local-password','/server.mjs'])assert.equal((await get(route)).status,401,route);
   });
   await t.test('cross-origin and wrong-password logins fail',async()=>{assert.equal((await login(password,'https://attacker.example')).status,403);const r=await login('incorrect');assert.equal(r.status,401);assert.match(await r.text(),/didn’t match/);assert.equal(r.headers.get('set-cookie'),null);});

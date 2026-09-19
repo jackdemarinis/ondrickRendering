@@ -1,1 +1,3 @@
-/* System typography keeps the presentation private and avoids external font requests. */
+/* Self-hosted Latin subsets keep the presentation private: no external font requests. Licenses: /fonts/*OFL.txt */
+@font-face{font-family:'Orbitron';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/orbitron.woff2') format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/montserrat.woff2') format('woff2')}
