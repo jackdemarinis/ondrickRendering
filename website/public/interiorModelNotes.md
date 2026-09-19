@@ -13,3 +13,5 @@ https://www.nucorbuildingsystems.com/products/framing-systems/
 https://www.nucorbuildingsystems.com/wp-content/uploads/2019/01/04_03.pdf
 
 Four external bathroom plumbing basin footprints match native P-Flor-Fixt geometry (approximately 2 x 2 ft each). Basin type, height and faucet details are illustrative.
+
+Interactive presentation refinement: roof liner sits an illustrative one inch below the unchanged exterior roof elevations. Interior wall paint and wall panels use an illustrative muted blue-gray finish, distinct from the neutral concrete floor. These colors and the sealed-concrete finish are illustrative. Browser lighting follows all 45 modeled fixture positions; light output, contact shadows and finish texture are presentation choices rather than an engineered lighting design. The still PNG is the earlier rendering; the interactive model and downloadable Blender file include the revised finishes.

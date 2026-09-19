@@ -21,7 +21,7 @@ for obj in list(scene.objects):
     points = [tuple(obj.matrix_world @ v.co) for v in mesh.vertices]
     for tri in mesh.loop_triangles:
         mat = mesh.materials[tri.material_index] if tri.material_index < len(mesh.materials) else None
-        key = mat.name if mat else 'defaultMaterial'
+        key = 'interiorRoofLinerIllustrative' if obj.name.startswith('roofInteriorLiner') else (mat.name if mat else 'defaultMaterial')
         group = groups.setdefault(key,{'mat':mat,'vertices':[],'faces':[]})
         n = len(group['vertices']); group['vertices'].extend(points[k] for k in tri.vertices); group['faces'].append((n,n+1,n+2))
     ev.to_mesh_clear()
@@ -45,7 +45,8 @@ viewpoints={}
 for number in range(1,5):
     cam=scene.objects['interiorUnit'+str(number)]; p=cam.location; direction=cam.rotation_euler.to_quaternion() @ Vector((0,0,-1))
     viewpoints['unit'+str(number)]={'position':[p.x,p.z,-p.y],'target':[p.x+direction.x,p.z+direction.z,-p.y-direction.y],'unit':number}
-metadata={'viewpoints':viewpoints,'colliders':colliders,'sourceCollections':counts,'feetToMeters':.3048}
+lights=[{'name':obj.name,'position':[obj.location.x,obj.location.z,-obj.location.y],'unit':1+sum(obj.location.x>edge*.3048 for edge in [72,120,168])} for obj in scene.objects if obj.type=='LIGHT' and any(c.name=='interiorLightingIllustrative' for c in obj.users_collection)]
+metadata={'lights':lights,'viewpoints':viewpoints,'colliders':colliders,'sourceCollections':counts,'feetToMeters':.3048}
 (out/'interiorNavigation.json').write_text(json.dumps(metadata,separators=(',',':')))
 bpy.ops.export_scene.gltf(filepath=str(out/'ondrick.glb'),export_format='GLB',use_active_scene=True,export_animations=False,export_cameras=False,export_lights=False,export_yup=True)
 print('INTERIOR_WEB_EXPORT',json.dumps({'materials':len(groups),'bytes':(out/'ondrick.glb').stat().st_size,'collections':counts,'colliders':len(colliders)}),flush=True)

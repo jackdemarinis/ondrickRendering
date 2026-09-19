@@ -67,3 +67,5 @@ Do not expose `dist` through a separate unauthenticated static server or CDN. Do
 `npm test` checks protected asset access, password rejection/acceptance, sessions, logout, origin checks, rate limits, and byte-range serving. Desktop/mobile appearance and interactive controls are checked separately in Chrome.
 
 Generated media are intentionally included in `public/media` so deployment does not require Blender. Raw movie frames are ignored by Git.
+
+Interior presentation refinements: run `scripts/refineInteriorPresentation.py` against the existing Blender model before `scripts/exportInteriorWeb.py`. The refinement is idempotent and preserves exterior roof vertices, saves a backup, and updates the downloadable model. The export separates the downward-facing roof liner and includes the 45 source light positions. `src/interiorAppearance.js` supplies a seamless concrete finish and tenant-specific fixture lighting. The interior uses contact shadows and multisampled rendering; static fixture shadow maps are refreshed only on viewpoint changes. Exterior and interior cameras use different near/far ranges to preserve depth precision.

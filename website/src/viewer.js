@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stepPosition } from './interiorNavigation.js';
+import { prepareInteriorAppearance, createFixtureLighting } from './interiorAppearance.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export async function createViewer(container, progress, onViewChange = () => {}) {
@@ -29,11 +34,11 @@ export async function createViewer(container, progress, onViewChange = () => {})
   }
   const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
   skyTexture.mapping=THREE.EquirectangularReflectionMapping;scene.background=skyTexture;
-  const camera = new THREE.PerspectiveCamera(42, 1, .05, 1000);
+  const camera = new THREE.PerspectiveCamera(42, 1, .5, 1000);
   const env = new RoomEnvironment(); const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(env, .04); scene.environment = environment.texture; scene.environmentIntensity = .55;
   env.dispose(); pmrem.dispose();
-  scene.add(new THREE.HemisphereLight(0xf4f7ef, 0x737c61, 2.1));
+  const daylight = new THREE.HemisphereLight(0xf4f7ef, 0x737c61, 2.1); scene.add(daylight);
   const sun = new THREE.DirectionalLight(0xfff9ec, 3.2); sun.position.set(-25, 95, 65); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 100, bottom: -100, near: 1, far: 250 });
   sun.shadow.bias = -.0003; sun.shadow.normalBias = .08; sun.target.position.set(33,0,-10); scene.add(sun, sun.target);
@@ -42,13 +47,19 @@ export async function createViewer(container, progress, onViewChange = () => {})
   let gltf;
   try { gltf = await new GLTFLoader().loadAsync('/media/ondrick.glb', e => progress(e.lengthComputable ? `Loading model · ${Math.min(99,Math.round(e.loaded/e.total*100))}%` : `Loading model · ${(e.loaded/1024/1024).toFixed(1)} MB`)); }
   catch (error) { renderer.dispose(); environment.dispose(); skyTexture.dispose(); floor.geometry.dispose(); floor.material.dispose(); throw error; }
-  gltf.scene.traverse(o => { if(o.isMesh){o.castShadow=!/grass|gravel|pavement|paved|marking|striping/i.test(o.name);o.receiveShadow=true; if(o.material){o.material.side=THREE.DoubleSide;}} });
+  prepareInteriorAppearance(gltf.scene, renderer);
   scene.add(gltf.scene);
   const navigationResponse = await fetch('/media/interiorNavigation.json');
   if (!navigationResponse.ok) throw new Error('Interior navigation could not load');
   const navigation = await navigationResponse.json();
-  const interiorLight = new THREE.HemisphereLight(0xffffff, 0xbac1c3, 1.6);
-  interiorLight.visible = false; scene.add(interiorLight);
+  const setFixtureUnit = createFixtureLighting(scene, navigation);
+  const composer = new EffectComposer(renderer);
+  composer.renderTarget1.samples = composer.renderTarget2.samples = Math.min(4,renderer.capabilities.maxSamples);
+  composer.addPass(new RenderPass(scene,camera));
+  const contactShadows = new SSAOPass(scene,camera,512,512,16);
+  contactShadows.kernelRadius = .65; contactShadows.minDistance = .0001; contactShadows.maxDistance = .012;
+  composer.addPass(contactShadows); composer.addPass(new OutputPass());
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=25;controls.maxDistance=240;controls.maxPolarAngle=Math.PI/2-.015;controls.minPolarAngle=.05;
   controls.screenSpacePanning=false;controls.zoomSpeed=.7;controls.rotateSpeed=.6;
@@ -95,7 +106,13 @@ export async function createViewer(container, progress, onViewChange = () => {})
     if(name==='reset')name=currentView;
     const p=presets[name]||presets.entrance;name=presets[name]?name:'entrance';
     const wasInside=interior;interior=Boolean(p.unit);currentView=name;stopWalking();
-    controls.enabled=!interior;interiorLight.visible=interior;
+    controls.enabled=!interior;setFixtureUnit(p.unit);
+    daylight.intensity=interior ? .55 : 2.1;
+    sun.intensity=interior ? .6 : 3.2;
+    scene.environmentIntensity=interior ? .22 : .55;
+    renderer.toneMappingExposure=interior?1:1.05;
+    camera.near=interior ? .08 : .5;camera.far=interior?100:1000;
+    renderer.shadowMap.needsUpdate=true;
     document.querySelector('#walk-controls').hidden=!interior;
     container.dataset.mode=interior?'interior':'exterior';
     const target=new THREE.Vector3(...p.target),pos=new THREE.Vector3(...p.position);
@@ -109,11 +126,14 @@ export async function createViewer(container, progress, onViewChange = () => {})
   function draw(time){frame=0;if(!visible||document.hidden)return;
     if(transition){let t=Math.min(1,(time-transition.start)/850);let s=t*t*(3-2*t);camera.position.lerpVectors(transition.from,transition.pos,s);controls.target.lerpVectors(transition.targetFrom,transition.target,s);if(t===1)transition=null;}
     if(interior)applyWalk(time);
-    const changed=interior?false:controls.update(); renderer.render(scene,camera);if(changed||transition||(interior&&held.size))request();
+    const changed=interior?false:controls.update(); if(interior)composer.render();else renderer.render(scene,camera);if(changed||transition||(interior&&held.size))request();
   }
   function request(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw);}
   controls.addEventListener('change',request);controls.addEventListener('start',()=>{transition=null;});
-  function resize(){const width=container.clientWidth,height=container.clientHeight;camera.aspect=width/Math.max(height,1);camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(interior?35:21))*Math.max(1,(interior?1:1.6)/camera.aspect)));camera.updateProjectionMatrix();renderer.setSize(width,height,false);request();}
+  function resize(){const width=container.clientWidth,height=container.clientHeight;camera.aspect=width/Math.max(height,1);camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(interior?35:21))*Math.max(1,(interior?1:1.6)/camera.aspect)));camera.updateProjectionMatrix();renderer.setSize(width,height,false);composer.setSize(width,height);
+    contactShadows.ssaoMaterial.uniforms.cameraNear.value=camera.near;
+    contactShadows.ssaoMaterial.uniforms.cameraFar.value=camera.far;
+    contactShadows.setSize(Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio()));request();}
   const observer=new ResizeObserver(resize);observer.observe(container);
   const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)request();},{rootMargin:'150px'});intersection.observe(container);
   document.addEventListener('visibilitychange',request);
