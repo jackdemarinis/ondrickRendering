@@ -34,7 +34,13 @@ for name, group in groups.items():
     source = group['mat']; color = list(source.diffuse_color) if source else [.5,.5,.5,1]
     node.inputs['Base Color'].default_value = (*color[:3],1); node.inputs['Roughness'].default_value=.7
     if any(k in name.lower() for k in ['steel','metal','galvanized','alloy']): node.inputs['Metallic'].default_value=.3; node.inputs['Roughness'].default_value=.45
-    if 'glaz' in name.lower() or 'glass' in name.lower(): node.inputs['Base Color'].default_value=(.055,.095,.105,1); node.inputs['Metallic'].default_value=.25; node.inputs['Roughness'].default_value=.2
+    if 'glaz' in name.lower() or 'glass' in name.lower():
+        # Preserve clear glazing instead of replacing it with opaque dark metal.
+        node.inputs['Base Color'].default_value=(.93,.97,1,1)
+        node.inputs['Metallic'].default_value=0
+        node.inputs['Roughness'].default_value=.04
+        node.inputs['Transmission Weight'].default_value=.96
+        node.inputs['IOR'].default_value=1.45
     if source and source.use_nodes:
         original = next((n for n in source.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
         if original and original.inputs['Emission Strength'].default_value > 0:

@@ -33,6 +33,12 @@ export function prepareInteriorAppearance(model, renderer) {
     if (!object.isMesh) return;
     object.castShadow = !/grass|gravel|pavement|paved|marking|striping/i.test(object.name);
     object.receiveShadow = true;
+    if (/glaz|glass/i.test(object.name)) {
+      // Clear panes must not cast solid shadows or occlude contact shadows.
+      object.castShadow = false;
+      object.receiveShadow = false;
+      object.layers.set(1);
+    }
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
       // The liner faces down and the exterior roof faces up. Never draw their

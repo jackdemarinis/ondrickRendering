@@ -35,6 +35,7 @@ export async function createViewer(container, progress, onViewChange = () => {})
   const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
   skyTexture.mapping=THREE.EquirectangularReflectionMapping;scene.background=skyTexture;
   const camera = new THREE.PerspectiveCamera(42, 1, .5, 1000);
+  camera.layers.enable(1); // Glazing remains visible in the color/transmission pass.
   const env = new RoomEnvironment(); const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(env, .04); scene.environment = environment.texture; scene.environmentIntensity = .55;
   env.dispose(); pmrem.dispose();
@@ -58,6 +59,15 @@ export async function createViewer(container, progress, onViewChange = () => {})
   composer.addPass(new RenderPass(scene,camera));
   const contactShadows = new SSAOPass(scene,camera,512,512,16);
   contactShadows.kernelRadius = .65; contactShadows.minDistance = .0001; contactShadows.maxDistance = .012;
+  // SSAO renders opaque normal/depth surfaces. Exclude glazing from that
+  // pass so it cannot darken or hide the view through the windows.
+  const renderContactShadows = contactShadows.render.bind(contactShadows);
+  contactShadows.render = (...args) => {
+    const layerMask = camera.layers.mask;
+    camera.layers.disable(1);
+    try { renderContactShadows(...args); }
+    finally { camera.layers.mask = layerMask; }
+  };
   composer.addPass(contactShadows); composer.addPass(new OutputPass());
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const controls = new OrbitControls(camera, renderer.domElement);
