@@ -5,7 +5,8 @@ from mathutils import Vector
 root = Path(__file__).resolve().parents[1]
 scene = bpy.data.scenes['Ondrick | 672 Fuller Road']
 bpy.context.window.scene = scene
-out = root/'website/public/media'
+out = Path(globals().get('exportDirectory', root/'website/public/media'))
+out.mkdir(parents=True, exist_ok=True)
 allowed = {'Building','Site','Context','Vehicles | illustrative entourage','interiorArchitecture','interiorSteelIllustrative','interiorFinishesIllustrative','interiorFixturesIllustrative','interiorLightingIllustrative'}
 groups = {}; colliders = []; counts = {}; dg = bpy.context.evaluated_depsgraph_get()
 for obj in list(scene.objects):
@@ -56,3 +57,12 @@ metadata={'lights':lights,'viewpoints':viewpoints,'colliders':colliders,'sourceC
 (out/'interiorNavigation.json').write_text(json.dumps(metadata,separators=(',',':')))
 bpy.ops.export_scene.gltf(filepath=str(out/'ondrick.glb'),export_format='GLB',use_active_scene=True,export_animations=False,export_cameras=False,export_lights=False,export_yup=True)
 print('INTERIOR_WEB_EXPORT',json.dumps({'materials':len(groups),'bytes':(out/'ondrick.glb').stat().st_size,'collections':counts,'colliders':len(colliders)}),flush=True)
+bpy.context.window.scene = scene
+for obj in list(web.objects):
+    mesh = obj.data
+    materials = list(mesh.materials)
+    bpy.data.objects.remove(obj, do_unlink=True)
+    bpy.data.meshes.remove(mesh)
+    for material in materials:
+        if material.users == 0: bpy.data.materials.remove(material)
+bpy.data.scenes.remove(web)

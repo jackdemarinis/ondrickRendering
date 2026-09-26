@@ -1,8 +1,10 @@
 # Plan differences & project notes
 
-**Interior update — September 18, 2026:** The editable Blender model now includes all four tenant interiors, four bathrooms, the mechanical room, CAD column profiles, exposed steel framing, secondary members, and interior cameras. The `interiorCutaway` scene provides a roof-off review. See `output/interiorModelNotes.md` and `output/interiorValidation.json` for source geometry, measured room dimensions, conflicting room labels, and explicitly illustrative details. Steel-member sizing, undocumented heights and finishes are visualization details authorized by the user; this is not a structural or building-services design. Existing website assets have not been republished in this update.
+**Client options — September 26, 2026:** Both website options incorporate the client markup and corrected entrance elevation: remove the side canopy and supports; center a 27-foot front canopy over the entrance composition; extend upper color area 3 across the full 45′-4″ entrance frontage, from its left finish boundary to the corner, independently of canopy length. Option 1 pairs a forest green upper entrance with light gray main walls; option 2 reverses those colors. Both keep the lower entrance walls white. All displayed stills, tours, browser models and downloads are rebuilt for the selected option. Finish shades remain illustrative because manufacturer codes were not supplied. The original source model is preserved separately.
 
-**672 Fuller Road, Chicopee, Massachusetts — current presentation, September 17, 2026.**
+**Interior update — September 18, 2026:** The editable Blender model now includes all four tenant interiors, four bathrooms, the mechanical room, CAD column profiles, exposed steel framing, secondary members, and interior cameras. The `interiorCutaway` scene provides a roof-off review. See `output/interiorModelNotes.md` and `output/interiorValidation.json` for source geometry, measured room dimensions, conflicting room labels, and explicitly illustrative details. Steel-member sizing, undocumented heights and finishes are visualization details authorized by the user; this is not a structural or building-services design.
+
+**672 Fuller Road, Chicopee, Massachusetts — base drawing review, September 17, 2026.**
 
 The building follows the supplied architectural floor plan and elevations. The surrounding parking, landscaping and context are illustrative. The notes below describe the current model, replacing the earlier five-space parking and planting-island descriptions.
 
@@ -19,7 +21,7 @@ The current Blender scene was remeasured against sheets **A1.2 — Proposed Floo
 | Overhead doors | Five total, each 12′ wide × 14′ high: four on the long service facade and one on the opposite end facade |
 | Architectural floor datum | 100′-0″; represented by model Z=0, not a surveyed site elevation |
 
-The exterior includes the storefront and upper glazing, personnel doors, canopies, vertical metal wall panels, standing-seam roof, gutters and downspouts. The recent parking, landscape and presentation revisions preserve the original building mesh coordinates. This is an exterior visualization; it is not a complete interior, structural or building-services model.
+The exterior includes the storefront and upper glazing, personnel doors, revised front canopy, vertical metal wall panels, standing-seam roof, gutters and downspouts. The client revisions preserve the documented footprint, roof and openings while changing the canopy and finishes. Interiors are modeled for visualization; this is not a structural or building-services model.
 
 ## Differences and illustrative choices
 

@@ -9,7 +9,7 @@ import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export async function createViewer(container, progress, onViewChange = () => {}) {
+export async function createViewer(container, progress, onViewChange = () => {}, initialOption = '1') {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,11 +46,21 @@ export async function createViewer(container, progress, onViewChange = () => {})
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshBasicMaterial({color:0xc3cdbb})); floor.rotation.x=-Math.PI/2;floor.position.y=-.19;scene.add(floor);
   scene.fog=new THREE.Fog('#cbdfee',190,650);
   let gltf;
-  try { gltf = await new GLTFLoader().loadAsync('/media/ondrick.glb', e => progress(e.lengthComputable ? `Loading model · ${Math.min(99,Math.round(e.loaded/e.total*100))}%` : `Loading model · ${(e.loaded/1024/1024).toFixed(1)} MB`)); }
+  const modelCache = new Map();
+  let optionRequest = 0;
+  async function getModel(option) {
+    if (!modelCache.has(option)) {
+      const pending = new GLTFLoader().loadAsync(`/media/option${option}/ondrick.glb`, e => progress(e.lengthComputable ? `Loading option ${option} · ${Math.min(99,Math.round(e.loaded/e.total*100))}%` : `Loading option ${option} · ${(e.loaded/1024/1024).toFixed(1)} MB`)).then(model => {
+        prepareInteriorAppearance(model.scene, renderer); return model;
+      }).catch(error => { modelCache.delete(option); throw error; });
+      modelCache.set(option, pending);
+    }
+    return modelCache.get(option);
+  }
+  try { gltf = await getModel(initialOption); }
   catch (error) { renderer.dispose(); environment.dispose(); skyTexture.dispose(); floor.geometry.dispose(); floor.material.dispose(); throw error; }
-  prepareInteriorAppearance(gltf.scene, renderer);
   scene.add(gltf.scene);
-  const navigationResponse = await fetch('/media/interiorNavigation.json');
+  const navigationResponse = await fetch(`/media/option${initialOption}/interiorNavigation.json`);
   if (!navigationResponse.ok) throw new Error('Interior navigation could not load');
   const navigation = await navigationResponse.json();
   const setFixtureUnit = createFixtureLighting(scene, navigation);
@@ -162,5 +172,13 @@ export async function createViewer(container, progress, onViewChange = () => {})
   });
   renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();progress('3D graphics interrupted. Reload the page to try again.');const notice=document.createElement('p');notice.className='viewer-start';notice.setAttribute('role','alert');notice.textContent='3D graphics interrupted. Reload the page to try again.';container.append(notice);});
   camera.position.set(...presets.entrance.position);controls.target.set(...presets.entrance.target);controls.update();
-  container.replaceChildren(renderer.domElement);resize();request();return {setView};
+  async function setOption(option) {
+    const requestId = ++optionRequest;
+    const model = await getModel(option);
+    if (requestId !== optionRequest) return;
+    scene.remove(gltf.scene); gltf = model; scene.add(gltf.scene);
+    renderer.shadowMap.needsUpdate = true; request();
+    progress(`Option ${option} ready`);
+  }
+  container.replaceChildren(renderer.domElement);resize();request();return {setView, setOption};
 }

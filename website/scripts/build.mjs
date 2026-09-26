@@ -4,8 +4,13 @@ import { readFile, writeFile, mkdir, cp, readdir, rm, access } from 'node:fs/pro
 import { brotliCompressSync, constants } from 'node:zlib';
 import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..');
-for(const asset of ['interiorUnit1.png','interiorNavigation.json','hero.webp','service.webp','site.webp','sage-logo.svg','ondrick.glb','tour.mp4'])await access(path.join(root,'public/media',asset));
-for(const file of ['ondrick-672-fuller.blend','ondrick-storefront.pdf','ondrick-service-facade.pdf','ondrick-building-site.pdf'])await access(path.join(root,'public/downloads',file));
+for(const asset of ['neutral.webp','area3.png','area4.png','area5.png'])await access(path.join(root,'public/media/colorPreview',asset));
+for(const asset of ['clientOption1.webp','clientOption2.webp','interiorUnit1.png','interiorNavigation.json','hero.webp','service.webp','site.webp','sage-logo.svg','ondrick.glb','tour.mp4'])await access(path.join(root,'public/media',asset));
+for(const file of ['clientOption1.blend','clientOption2.blend','ondrick-672-fuller.blend','ondrick-storefront.pdf','ondrick-service-facade.pdf','ondrick-building-site.pdf'])await access(path.join(root,'public/downloads',file));
+for(const option of [1,2]){
+  for(const asset of ['hero.webp','service.webp','site.webp','parking.webp','plan.webp','interiorUnit1.webp','interiorUnit4.webp','ondrick.glb','interiorNavigation.json','tour.mp4'])await access(path.join(root,`public/media/option${option}`,asset));
+  for(const view of ['Storefront','Service','Site'])await access(path.join(root,`public/downloads/clientOption${option}${view}.pdf`));
+}
 await rm(path.join(root,'dist'),{recursive:true,force:true});
 await mkdir(path.join(root,'dist'),{recursive:true});
 await cp(path.join(root,'public'),path.join(root,'dist'),{recursive:true});

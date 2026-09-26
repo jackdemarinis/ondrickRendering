@@ -1,3 +1,5 @@
+import { createColorPreview } from './colorPreview.js';
+
 const video = document.querySelector('#tour-video');
 const sound = document.querySelector('#sound-toggle');
 function updateSound() { sound.textContent = video.muted ? 'Sound off' : 'Sound on'; sound.setAttribute('aria-pressed', String(video.muted)); }
@@ -12,7 +14,46 @@ document.querySelectorAll('[data-image]').forEach(button => button.addEventListe
 lightbox.querySelector('button').addEventListener('click', () => lightbox.close());
 lightbox.addEventListener('click', event => { if (event.target === lightbox) { const r = lightbox.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) lightbox.close(); } });
 lightbox.addEventListener('close', () => { document.body.style.overflow = ''; });
-let viewer, loading, requestedView='entrance';
+let viewer, loading, requestedView='entrance', selectedOption='1';
+const optionStatus = document.querySelector('#optionStatus');
+const colorPreview = createColorPreview(document.querySelector('#colorCustomizer'), option => selectOption(option));
+let optionChange = 0;
+async function selectOption(option) {
+  if (!['1','2'].includes(option)) return;
+  const change = ++optionChange;
+  selectedOption = option;
+  colorPreview.setPreset(option);
+  document.querySelectorAll('[data-option]').forEach(button => {
+    const active = button.dataset.option === option;
+    button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
+  });
+  document.querySelectorAll('[data-option-asset]').forEach(element => {
+    const url = `/media/option${option}/${element.dataset.optionAsset}`;
+    if (element.tagName === 'IMG') element.src = url;
+    else if (element.tagName === 'BUTTON') element.dataset.image = url;
+    else element.href = url;
+  });
+  document.querySelectorAll('[data-option-download]').forEach(link => {
+    link.href = `/downloads/clientOption${option}${link.dataset.optionDownload}`;
+  });
+  document.querySelectorAll('[data-selected-option]').forEach(label => { label.textContent = `Option ${option}`; });
+  video.pause(); video.poster = `/media/option${option}/hero.webp`;
+  video.querySelector('source').src = `/media/option${option}/tour.mp4`; video.load();
+  optionStatus.textContent = `Option ${option} selected. Stills, tour and downloads updated.`;
+  try {
+    const activeViewer = viewer || (loading ? await loading : null);
+    if (change !== optionChange) return;
+    if (activeViewer) {
+      optionStatus.textContent = `Loading option ${option} in 3D…`;
+      await activeViewer.setOption(option);
+      if (change === optionChange) optionStatus.textContent = `Option ${option} selected throughout the presentation.`;
+    }
+  } catch (error) {
+    if (change === optionChange) optionStatus.textContent = `Option ${option} images are ready, but the 3D model could not update. Select the option again to retry.`;
+    console.error('Option model:', error);
+  }
+}
+document.querySelectorAll('[data-option]').forEach(button => button.addEventListener('click', () => selectOption(button.dataset.option)));
 function updateView(name, inside){
   document.querySelectorAll('[data-view]').forEach(button=>{const active=button.dataset.view===name;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   const label=inside?'Interior · Tenant '+name.slice(-1):'Exterior · '+({entrance:'Entrance',service:'Service facade',aerial:'Aerial'}[name]);
@@ -28,7 +69,9 @@ async function loadModel(view = 'entrance') {
     const button = document.querySelector('#load-model');
     const status = document.querySelector('#model-status');
     button.disabled = true; button.textContent = 'Loading model…'; status.textContent = 'Preparing your view…';
-    loading = import('./viewer.js').then(m => m.createViewer(document.querySelector('#model-viewer'), text => { status.textContent = text; }, updateView)).then(v => {
+    const startingOption = selectedOption;
+    loading = import('./viewer.js').then(m => m.createViewer(document.querySelector('#model-viewer'), text => { status.textContent = text; }, updateView, startingOption)).then(async v => {
+      if (selectedOption !== startingOption) await v.setOption(selectedOption);
       viewer = v; return v;
     }).catch(error => {
       console.error('Model viewer:', error); button.disabled = false; button.textContent = 'Try loading again';
