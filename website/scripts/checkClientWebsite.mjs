@@ -43,7 +43,12 @@ try {
   await page.evaluate(() => new Promise(requestAnimationFrame));
   const sample = () => page.locator('#colorCustomizer canvas').evaluate(canvas => {
     const context = canvas.getContext('2d');
-    return { wall: [...context.getImageData(310, 380, 1, 1).data], sky: [...context.getImageData(800, 100, 1, 1).data] };
+    return {
+      wall: [...context.getImageData(310, 380, 1, 1).data],
+      lower: [...context.getImageData(400, 550, 1, 1).data],
+      main: [...context.getImageData(900, 450, 1, 1).data],
+      sky: [...context.getImageData(800, 100, 1, 1).data],
+    };
   });
   const before = await sample();
   await page.getByLabel('Upper entrance color', { exact: true }).fill('#993366');
@@ -51,6 +56,13 @@ try {
   const after = await sample();
   assert.notDeepEqual(after.wall, before.wall, 'Upper wall color changes');
   assert.deepEqual(after.sky, before.sky, 'Background remains unchanged');
+  await page.getByLabel('Lower entrance color', { exact: true }).fill('#e64a19');
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  const lowerChanged = await sample();
+  assert.ok(lowerChanged.lower.slice(0, 3).some((value, index) => Math.abs(value - after.lower[index]) > 30), 'Visible lower cladding changes color');
+  assert.deepEqual(lowerChanged.wall, after.wall, 'Lower color leaves upper wall unchanged');
+  assert.deepEqual(lowerChanged.main, after.main, 'Lower color leaves main walls unchanged');
+  assert.deepEqual(lowerChanged.sky, after.sky, 'Lower color leaves background unchanged');
   assert.equal(await page.locator('[data-preview-mode="custom"]').getAttribute('aria-pressed'), 'true');
   await page.addStyleTag({ content: '.option-selector{position:static!important}' });
   await page.locator('#colorCustomizer').screenshot({ path: path.join(output, 'customColors.png') });

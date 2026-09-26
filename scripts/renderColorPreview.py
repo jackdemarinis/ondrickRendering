@@ -6,10 +6,18 @@ scene = bpy.data.scenes['Ondrick | 672 Fuller Road']
 bpy.context.window.scene = scene
 out = root / 'website/public/media/colorPreview'
 out.mkdir(exist_ok=True)
-areas = ['clientAreaThree', 'clientAreaFour', 'clientAreaFiveWhite']
+areaMaterials = [
+    {'clientAreaThree'},
+    {'clientAreaFour'},
+    # The visible cladding sits in front of the lower wall mesh.
+    {'clientAreaFiveWhite', 'Warm light gray Hardie panels'},
+]
+areas = sorted(set().union(*areaMaterials))
 
 def runColorPreview():
-    colors = {name: tuple(bpy.data.materials[name].diffuse_color) for name in areas}
+    colors = {name: tuple(next(n for n in bpy.data.materials[name].node_tree.nodes
+                              if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value)
+              for name in areas}
     settings = (scene.world, scene.camera, scene.render.resolution_x, scene.render.resolution_y, scene.view_settings.exposure)
     meshSlots = {}
     for obj in scene.objects:
@@ -41,9 +49,9 @@ def runColorPreview():
         next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND').inputs['Strength'].default_value = 0
         scene.world = world
         scene.render.image_settings.file_format = 'PNG'
-        for area, number in zip(areas, [3, 4, 5]):
+        for materials, number in zip(areaMaterials, [3, 4, 5]):
             for mesh, slots in meshSlots.items():
-                for index, material in enumerate(slots): mesh.materials[index] = white if material and material.name == area else black
+                for index, material in enumerate(slots): mesh.materials[index] = white if material and material.name in materials else black
             scene.render.filepath = str(out / f'area{number}.png')
             bpy.ops.render.render(write_still=True)
     finally:
