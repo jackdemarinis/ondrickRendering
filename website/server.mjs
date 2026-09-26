@@ -30,6 +30,21 @@ async function body(req){const chunks=[];let size=0;for await(const chunk of req
 function session(req){const match=(req.headers.cookie||'').match(/(?:^|;\s*)sage_session=([A-Za-z0-9_-]{43})(?:;|$)/);if(!match)return null;const key=hash(match[1]),expires=sessions.get(key);if(!expires||expires<Date.now()){sessions.delete(key);return null;}return key;}
 function sameOrigin(req){const supplied=req.headers.origin;const expected=origin||`http://${req.headers.host}`;return supplied===expected || (!supplied&&req.headers['sec-fetch-site']==='same-origin');}
 const publicPaths=new Set(['/style.css','/fonts.css','/fonts/orbitron.woff2','/fonts/montserrat.woff2','/favicon.svg','/media/sage-logo.svg']);
+const assetAliases=new Map(Object.entries({
+  "/media/hero.webp": "/media/option1/hero.webp",
+  "/media/service.webp": "/media/option1/service.webp",
+  "/media/site.webp": "/media/option1/site.webp",
+  "/media/ondrick.glb": "/media/option1/ondrick.glb",
+  "/media/interiorNavigation.json": "/media/option1/interiorNavigation.json",
+  "/media/tour.mp4": "/media/option1/tour.mp4",
+  "/media/clientOption1.webp": "/media/option1/hero.webp",
+  "/media/clientOption2.webp": "/media/option2/hero.webp",
+  "/media/interiorUnit1.png": "/media/option1/interiorUnit1.webp",
+  "/downloads/ondrick-672-fuller.blend": "/downloads/clientOption1.blend",
+  "/downloads/ondrick-storefront.pdf": "/downloads/clientOption1Storefront.pdf",
+  "/downloads/ondrick-service-facade.pdf": "/downloads/clientOption1Service.pdf",
+  "/downloads/ondrick-building-site.pdf": "/downloads/clientOption1Site.pdf"
+}));
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
@@ -57,13 +72,14 @@ const server=http.createServer(async(req,res)=>{
     if(pathname==='/login'){if(authenticated)return redirect(res,'/');return send(res,200,req.method==='HEAD'?'':loginHtml(),'text/html; charset=utf-8');}
     if(!authenticated&&!publicPaths.has(pathname)){if(pathname==='/')return redirect(res,'/login');return send(res,401,'Please sign in to view this project.');}
     if(pathname.includes('\0')||pathname.includes('\\')||pathname.split('/').some(p=>p.startsWith('.')))return send(res,404,'Not found');
-    let file=path.resolve(dist,pathname==='/'?'index.html':'.'+pathname);
+    const assetPath=assetAliases.get(pathname)||pathname;
+    let file=path.resolve(dist,assetPath==='/'?'index.html':'.'+assetPath);
     if(!file.startsWith(dist+path.sep)||!existsSync(file))return send(res,404,'Not found');
     if(!realpathSync(file).startsWith(realpathSync(dist)+path.sep)||!statSync(file).isFile()||file.endsWith('.br'))return send(res,404,'Not found');
     const type=mimes[path.extname(file)]||'application/octet-stream';
     res.setHeader('Content-Type',type);
     if(pathname==='/project-notes.md')res.setHeader('Content-Disposition','attachment; filename="project-notes.md"');
-    if(pathname.startsWith('/downloads/'))res.setHeader('Content-Disposition',`attachment; filename="${path.basename(file).replace(/[^A-Za-z0-9._-]/g,'_')}"`);
+    if(pathname.startsWith('/downloads/'))res.setHeader('Content-Disposition',`attachment; filename="${path.basename(pathname).replace(/[^A-Za-z0-9._-]/g,'_')}"`);
     let size=statSync(file).size,start=0,end=size-1,status=200;
     if(req.headers.range){const match=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);if(!match||(!match[1]&&!match[2]))return send(res,416,'Invalid range','text/plain',{'Content-Range':`bytes */${size}`});
       if(!match[1]){const suffix=Number(match[2]);start=Math.max(0,size-suffix);}else{start=Number(match[1]);end=match[2]?Math.min(Number(match[2]),size-1):size-1;}

@@ -33,8 +33,6 @@ def renderImage(option, name, camera, width, height, exposure=-1.35):
     media = root / f'website/public/media/option{option}'
     media.mkdir(exist_ok=True)
     bpy.data.images['Render Result'].save_render(str(media / f'{name}.webp'), scene=scene)
-    if name == 'hero':
-        bpy.data.images['Render Result'].save_render(str(root / f'website/public/media/clientOption{option}.webp'), scene=scene)
 
 def clientAssetSteps():
     try:

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const glb=readFileSync(new URL('../public/media/ondrick.glb',import.meta.url));
+const glb=readFileSync(new URL('../public/media/option1/ondrick.glb',import.meta.url));
 const jsonLength=glb.readUInt32LE(12);
 const model=JSON.parse(glb.subarray(20,20+jsonLength));
 const binaryOffset=28+jsonLength;
@@ -24,7 +24,7 @@ test('exported ceiling is below the measured roof and faces into the building',(
   }
 });
 test('interior fixtures retain exported positions within their assigned tenants',()=>{
-  const navigation=JSON.parse(readFileSync(new URL('../public/media/interiorNavigation.json',import.meta.url)));
+  const navigation=JSON.parse(readFileSync(new URL('../public/media/option1/interiorNavigation.json',import.meta.url)));
   assert.equal(navigation.lights.length,45);
   const edges=[0,72,120,168,216].map(value=>value*.3048);
   for(const fixture of navigation.lights){

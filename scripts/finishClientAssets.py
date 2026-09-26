@@ -39,24 +39,20 @@ def createPdfs():
             print(target.name, flush=True)
 
 def encodeTours():
+    # Snapshot music before overwriting option 1, so FFmpeg never reads its own output.
+    audioSource = root / 'output/tourAudio.m4a'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(media / 'option1/tour.mp4'), '-vn', '-c:a', 'copy', str(audioSource)], check=True)
     for option in [1, 2]:
         frames = root / f'output/clientOption{option}/fastTourFrames'
         assert len(list(frames.glob('*.png'))) == 120, f'Option {option} frames incomplete'
         # Preserve the existing user-supplied music track; replace every picture frame.
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', str(frames / '%04d.png'),
-            '-i', str(media / 'tour.mp4'), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264',
+            '-i', str(audioSource), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264',
             '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-t', '10',
             '-movflags', '+faststart', str(media / f'option{option}/tour.mp4')], check=True)
         print(f'Option {option}: encoded ten-second preview with original music', flush=True)
 
-def publishDefaults():
-    # Existing direct links now resolve to the rebuilt option 1 assets too.
-    for name in ['hero.webp', 'service.webp', 'site.webp', 'ondrick.glb', 'interiorNavigation.json', 'tour.mp4']:
-        shutil.copy2(media / 'option1' / name, media / name)
-    shutil.copy2(root / 'output/clientOption1/interiorUnit1.png', media / 'interiorUnit1.png')
-    for suffix, legacy in [('.blend', 'ondrick-672-fuller.blend'), ('Storefront.pdf', 'ondrick-storefront.pdf'),
-                           ('Service.pdf', 'ondrick-service-facade.pdf'), ('Site.pdf', 'ondrick-building-site.pdf')]:
-        shutil.copy2(downloads / f'clientOption1{suffix}', downloads / legacy)
+def archiveBackups():
     # Preserve Blender's earlier backups outside the served public directory.
     archive = root / 'output/clientOptionBackups'
     archive.mkdir(exist_ok=True)
@@ -67,5 +63,5 @@ def publishDefaults():
 if __name__ == '__main__':
     import sys
     if '--pdfs' in sys.argv: createPdfs()
-    elif '--tours' in sys.argv: encodeTours(); publishDefaults()
-    else: createPdfs(); encodeTours(); publishDefaults()
+    elif '--tours' in sys.argv: encodeTours(); archiveBackups()
+    else: createPdfs(); encodeTours(); archiveBackups()
