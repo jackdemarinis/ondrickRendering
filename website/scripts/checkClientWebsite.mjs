@@ -102,9 +102,10 @@ try {
   if (overflow.length) console.log('Overflow elements:', JSON.stringify(overflow));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No mobile horizontal overflow');
   for (const option of [1, 2]) {
-    const film = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'json', path.join(root, `public/media/option${option}/tour.mp4`)], { encoding: 'utf8' }));
+    const film = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate,nb_frames:format=duration', '-of', 'json', path.join(root, `public/media/option${option}/tour.mp4`)], { encoding: 'utf8' }));
     assert.ok(Math.abs(Number(film.format.duration) - 10) < .1);
-    assert.equal(film.streams[0].width, 960); assert.equal(film.streams[0].height, 540);
+    assert.equal(film.streams[0].width, 1280); assert.equal(film.streams[0].height, 720);
+    assert.equal(film.streams[0].r_frame_rate, '30/1'); assert.equal(Number(film.streams[0].nb_frames), 300);
   }
   assert.deepEqual(errors, []);
   console.log('PASS: desktop/mobile layout, custom wall recoloring and PNG download, both presets and asset sets, lightbox, both 3D models, interior navigation; ffprobe verifies both 10-second videos. No HTTP server used.');

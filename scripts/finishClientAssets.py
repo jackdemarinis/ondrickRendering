@@ -43,12 +43,12 @@ def encodeTours():
     audioSource = root / 'output/tourAudio.m4a'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(media / 'option1/tour.mp4'), '-vn', '-c:a', 'copy', str(audioSource)], check=True)
     for option in [1, 2]:
-        frames = root / f'output/clientOption{option}/fastTourFrames'
-        assert len(list(frames.glob('*.png'))) == 120, f'Option {option} frames incomplete'
+        frames = root / f'output/clientOption{option}/smoothTourFrames'
+        assert len(list(frames.glob('*.png'))) == 300, f'Option {option} frames incomplete'
         # Preserve the existing user-supplied music track; replace every picture frame.
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', str(frames / '%04d.png'),
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', str(frames / '%04d.png'),
             '-i', str(audioSource), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264',
-            '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-t', '10',
+            '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-t', '10',
             '-movflags', '+faststart', str(media / f'option{option}/tour.mp4')], check=True)
         print(f'Option {option}: encoded ten-second preview with original music', flush=True)
 

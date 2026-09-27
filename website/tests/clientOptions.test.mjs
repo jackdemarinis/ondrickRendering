@@ -27,9 +27,12 @@ for (const option of [1, 2]) {
     const accent = positions('clientAreaThree');
     const accentZ = accent.map(p => p[2] / feet);
     assert.ok(Math.abs(Math.min(...accentZ) + 45 + 1 / 3) < .001);
-    // The corner's raised panel rib extends 0.025 ft beyond the wall plane.
-    assert.ok(Math.abs(Math.max(...accentZ)) <= .026);
+    // The corrected entrance joint ends cleanly at the wall plane.
+    assert.ok(Math.abs(Math.max(...accentZ)) < .001);
     assert.ok(accent.every(p => p[1] / feet >= 10 - .001));
+    const nearCorner = ([x, y, z]) => Math.abs(x) < .42 * feet && Math.abs(z) < .42 * feet && y > 10.01 * feet && y < 24 * feet;
+    assert.ok(!accent.filter(nearCorner).some(([x, , z]) => x > .001 && Math.abs(z) < .00001), 'Front wall has no end face overlaid on service wall');
+    assert.ok(!positions('clientAreaFour').filter(nearCorner).some(([x, , z]) => Math.abs(x) < .00001 && z < -.001), 'Service wall has no end face overlaid on front wall');
     const roof = positions('Standing seam galvanized charcoal');
     const canopy = roof.filter(([x, y]) => x < -feet && y / feet < 12);
     const canopyZ = canopy.map(p => p[2] / feet);

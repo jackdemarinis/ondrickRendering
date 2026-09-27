@@ -87,6 +87,9 @@ for obj in scene.objects:
         polygon.material_index = indices[2 if lower else 0 if accent else 1]
     obj.data.update()
 
+cornerScript = root / 'scripts/fixEntranceCorner.py'
+exec(compile(cornerScript.read_text(), str(cornerScript), 'exec'), {'__file__': str(cornerScript)})
+
 forestGreen = (.018, .065, .033)
 lightGray = (.57, .59, .58)
 def selectOption(number):
