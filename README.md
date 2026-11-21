@@ -202,7 +202,7 @@ static host or CDN — that would route around the entire auth gate.
 
 ## Standards divergence
 
-Measured against [`STANDARDS.md`](../../STANDARDS.md):
+Measured against the house standards (`~/.claude/CLAUDE.md`):
 
 - **Backend is Node, not Python/FastAPI.** Unlike `dash` and `inventory`, this
   one is a deliberate outlier rather than a migration candidate: `three` needs
@@ -234,6 +234,6 @@ Flagged for Jack, not resolved here.
    regenerating it) would make the scene rebuildable from source rather than
    only editable from the saved `.blend`. Related: fixing the ten stale ROOT
    paths.
-4. **C++ geometry tooling.** `STANDARDS.md` names this project as the strongest
+4. **C++ geometry tooling.** The old webMaster standards named this project as the strongest
    C++ candidate in the stack. [`PROPOSAL.md`](PROPOSAL.md) works that through
    and reaches a qualified answer — read it before green-lighting anything.

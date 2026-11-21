@@ -3,7 +3,7 @@
 **Status:** design only. Nothing is built. This document exists so the decision
 can be made on evidence rather than on enthusiasm.
 
-[`STANDARDS.md`](../../STANDARDS.md) names geometry/mesh preprocessing for this
+The old webMaster standards named geometry/mesh preprocessing for this
 project as the strongest C++ candidate in the stack. Having read the actual
 pipeline, that is **half right**, and the half that is wrong matters. This
 proposal says which half, then designs the part that survives scrutiny.
@@ -105,7 +105,7 @@ CGAL and libIGL are named here for completeness and should stay unused.
 
 ## Shape
 
-Per `STANDARDS.md`, `tools/<name>/` with C++17, built standalone, invoked as a
+Per the house standards, `tools/<name>/` with C++17, built standalone, invoked as a
 subprocess:
 
 ```
